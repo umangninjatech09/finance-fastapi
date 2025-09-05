@@ -1,0 +1,110 @@
+from sqlalchemy.orm import Session
+import models, schemas
+from auth import get_password_hash
+from fastapi import HTTPException
+
+def create_user(db: Session, user: schemas.UserCreate):
+    hashed_password = get_password_hash(user.password)
+    db_user = models.User(
+        username=user.username,
+        email=user.email,
+        password=hashed_password
+    )
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+
+def get_user_by_email(db: Session, email: str):
+    return db.query(models.User).filter(models.User.email == email).first()
+
+def get_users(db: Session, skip: int = 0, limit: int = 10):
+    return db.query(models.User).offset(skip).limit(limit).all()
+
+def update_user(db: Session, user_id: int, user_update: schemas.UserUpdate):
+    db_user = db.query(models.User).filter(models.User.id == user_id).first()
+    if db_user:
+        for key, value in user_update.dict(exclude_unset=True).items():
+            setattr(db_user, key, value)
+        db.commit()
+        db.refresh(db_user)
+    return db_user
+
+def get_user(db: Session, user_id: int):
+    return db.query(models.User).filter(models.User.id == user_id).first()
+
+
+def create_transaction(db: Session, transaction: schemas.TransactionCreate, user_id: int):
+    # ✅ Check if user exists
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    # ✅ Create transaction object
+    db_transaction = models.Transaction(
+        user_id=user_id,
+        deposit_amount=transaction.deposit_amount,
+        withdrawal_amount=transaction.withdrawal_amount,
+        transfer_amount=transaction.transfer_amount,
+        account_balance=user.account_balance,  # will update later
+    )
+    db.add(db_transaction)
+
+    # ✅ Apply balance logic
+    if transaction.deposit_amount > 0:
+        user.account_balance += transaction.deposit_amount
+
+    if transaction.withdrawal_amount > 0:
+        if user.account_balance < transaction.withdrawal_amount:
+            db.rollback()
+            raise HTTPException(status_code=400, detail="Insufficient balance")
+        user.account_balance -= transaction.withdrawal_amount
+
+    if transaction.transfer_amount > 0:
+        if user.account_balance < transaction.transfer_amount:
+            db.rollback()
+            raise HTTPException(status_code=400, detail="Insufficient balance")
+        user.account_balance -= transaction.transfer_amount
+
+    # ✅ Save updates
+    db.commit()
+    db.refresh(user)
+    db_transaction.account_balance = user.account_balance
+    db.commit()
+    db.refresh(db_transaction)
+
+    return db_transaction
+
+# ---------------- READ ----------------
+def get_transactions(db: Session, skip: int = 0, limit: int = 10):
+    return db.query(models.Transaction).offset(skip).limit(limit).all()
+
+
+def get_transaction(db: Session, transaction_id: int):
+    return db.query(models.Transaction).filter(models.Transaction.id == transaction_id).first()
+
+
+# ---------------- UPDATE ----------------
+def update_transaction(db: Session, transaction_id: int, transaction_update: schemas.TransactionCreate):
+    db_transaction = db.query(models.Transaction).filter(models.Transaction.id == transaction_id).first()
+    if not db_transaction:
+        return None
+
+    for field, value in transaction_update.dict(exclude_unset=True).items():
+        setattr(db_transaction, field, value)
+
+    db.commit()
+    db.refresh(db_transaction)
+    return db_transaction
+
+
+# ---------------- DELETE ----------------
+def delete_transaction(db: Session, transaction_id: int):
+    db_transaction = db.query(models.Transaction).filter(models.Transaction.id == transaction_id).first()
+    if not db_transaction:
+        return None
+
+    db.delete(db_transaction)
+    db.commit()
+    return db_transaction
+

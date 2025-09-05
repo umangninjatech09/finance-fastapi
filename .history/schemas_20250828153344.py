@@ -1,0 +1,27 @@
+from pydantic import BaseModel, EmailStr
+
+# ----- User Schemas -----
+class UserBase(BaseModel):
+    username: str
+    email: EmailStr
+
+class UserCreate(UserBase):
+    password: str
+
+class UserOut(UserBase):
+    id: int
+    class Config:
+        from_attributes = True
+
+# ----- Auth Schemas -----
+class Token(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+
+class TokenData(BaseModel):
+    username: str | None = None
+
+class LoginSchema(BaseModel):
+    email: EmailStr
+    password: str

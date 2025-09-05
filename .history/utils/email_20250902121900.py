@@ -1,0 +1,19 @@
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+
+SMTP_SERVER = "smtp.example.com"
+SMTP_PORT = 587
+SENDER_EMAIL = "umangninjatech09@gmail.com"
+SENDER_PASSWORD = "nspq bleo avgg osch"
+
+
+def send_budget_alert(to_email: str)
+
+
+
+
+
+
+
+#nspq bleo avgg osch

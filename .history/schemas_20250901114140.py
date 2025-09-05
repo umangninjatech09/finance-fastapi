@@ -1,0 +1,81 @@
+from pydantic import BaseModel, EmailStr
+from typing import Optional
+from datetime import date
+
+
+# ----- User Schemas -----
+class UserBase(BaseModel):
+    username: str
+    email: EmailStr
+
+class UserCreate(UserBase):
+    password: str
+
+class UserOut(UserBase):
+    id: int
+    class Config:
+        from_attributes = True
+
+# ----- Auth Schemas -----
+class Token(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+
+class TokenData(BaseModel):
+    username: Optional[str] = None
+
+class LoginSchema(BaseModel):
+    email: EmailStr
+    password: str
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+
+class UserResponse(BaseModel):
+    id: int
+    username: str
+    email: str
+
+    class Config:
+        from_attributes = True
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+class UserUpdate(BaseModel):
+    personal_info: Optional[str] = None
+
+class AllUsersResponse(BaseModel):
+    id: int
+    username: str
+    email: str
+    account_balance: float
+    personal_info: Optional[str] = None
+
+
+# -------------------- TRANSACTIONS --------------------
+class TransactionBase(BaseModel):
+    deposit_amount: float = 0.0
+    withdrawal_amount: float = 0.0
+    transfer_amount: float = 0.0
+
+
+class TransactionCreate(TransactionBase):
+    pass
+
+
+class TransactionResponse(TransactionBase):
+    id: int
+    account_balance: float
+    created_at: date
+
+    class Config:
+        from_attributes = True 
+
+
+
+

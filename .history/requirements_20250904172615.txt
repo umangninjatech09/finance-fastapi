@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy
+pydantic[email]
+python-jose
+passlib[bcrypt]
+re
+
+alembic
+
+python-dotenv
+
+celery
+redis

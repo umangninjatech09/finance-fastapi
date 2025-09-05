@@ -1,0 +1,41 @@
+
+
+services:
+  web:
+    build: .
+    container_name: financefastapi
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    environment:
+      - name=value
+    depends_on:
+      - redis
+
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+
+  celery_worker:
+    build: .
+    container_name: celery_worker
+    command: celery -A tasks:app worker --loglevel=info --pool=threads
+    volumes:
+      - .:/app
+    depends_on:
+      - redis
+
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "80:80"
+    depends_on:
+      - web

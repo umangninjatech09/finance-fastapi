@@ -1,0 +1,12 @@
+import requests
+from fastapi import APIRouter, HTTPException, Depends, Query
+from sqlalchemy.orm import Session
+from datetime import datetime
+
+import models, schemas
+from database import get_db
+from config import OPEN_EXCHANGE_API_KEY, OPEN_EXCHANGE_BASE_URL
+
+router = APIRouter(prefix="/currency", tags=["Currency"])
+
+@router.get("/convert)

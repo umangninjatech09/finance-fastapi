@@ -1,0 +1,93 @@
+from pydantic import BaseModel, EmailStr
+from typing import Optional, List
+from datetime import datetime
+from decimal import Decimal
+
+
+
+# ----- User Schemas -----
+class UserBase(BaseModel):
+    username: str
+    email: EmailStr
+
+class UserCreate(UserBase):
+    password: str
+
+class UserOut(UserBase):
+    id: int
+    class Config:
+        from_attributes = True
+
+# ----- Auth Schemas -----
+class Token(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+
+class TokenData(BaseModel):
+    username: Optional[str] = None
+
+class LoginSchema(BaseModel):
+    email: EmailStr
+    password: str
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+
+class UserResponse(BaseModel):
+    id: int
+    username: str
+    email: str
+
+    class Config:
+        from_attributes = True
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+class UserUpdate(BaseModel):
+    personal_info: Optional[str] = None
+
+
+
+# -------------------- TRANSACTIONS --------------------
+class TransactionBase(BaseModel):
+    deposit_amount: Decimal = Decimal("0.00")
+    withdrawal_amount: Decimal = Decimal("0.00")
+    transfer_amount: Decimal = Decimal("0.00")
+
+
+class TransactionCreate(TransactionBase):
+    pass
+
+
+class TransactionResponse(BaseModel):
+    id: int
+    deposit_amount: Decimal
+    withdrawal_amount: Decimal
+    transfer_amount: Decimal
+    account_balance: Decimal
+    created_at: datetime
+
+    @field_serializer("created_at")
+    def serialize_created_at(self, value: datetime) -> str:
+        return value.date().isoformat()
+
+    class Config:
+        from_attributes = True
+
+
+
+class AllUsersResponse(BaseModel):
+    id: int
+    username: str
+    email: str
+    account_balance: float
+    personal_info: Optional[str] = None
+    transactions: List[TransactionResponse] = []   # 👈 include transactions
+
+    class Config:
+        from_attributes = True

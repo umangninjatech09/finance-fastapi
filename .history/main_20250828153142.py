@@ -1,0 +1,12 @@
+from fastapi import FastAPI
+import models
+from database import engine
+from routers import auth_router
+
+# Create tables
+models.Base.metadata.create_all(bind=engine)
+
+app = FastAPI(title="Finance FastAPI")
+
+# Include routers
+app.include_router(auth_router.router)

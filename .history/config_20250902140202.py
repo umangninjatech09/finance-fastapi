@@ -1,0 +1,6 @@
+SECRET_KEY = "mysecretkey"
+REFRESH_SECRET_KEY = "myrefreshsecretkey"
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
+
+

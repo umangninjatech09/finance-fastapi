@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+sqlalchemy
+pydantic[email]
+python-jose
+passlib[bcrypt]
+requests
+psycopg2-binary
+
+
+alembic
+
+python-dotenv
+
+celery
+redis
